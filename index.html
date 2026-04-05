@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Allocation Simulator — SDG 12</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ========== HEADER ========== -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-mark">
+        <span class="logo-icon">⬛</span>
+        <span class="logo-icon" style="color:var(--accent-green)">⬛</span>
+        <span class="logo-icon" style="color:var(--accent-amber)">⬛</span>
+      </div>
+      <div>
+        <h1 class="app-title">Memory Allocator</h1>
+        <p class="app-subtitle">OS Simulation • SDG 12 Resource Efficiency</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="sdg-badge">
+        <span class="sdg-icon">🌍</span>
+        <span>SDG 12</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <span id="themeIcon">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="app-main">
+
+    <!-- LEFT PANEL: Controls -->
+    <aside class="panel panel-controls">
+
+      <!-- Memory Init -->
+      <section class="card" id="initSection">
+        <h2 class="card-title"><span class="card-num">01</span> Initialize Memory</h2>
+        <div class="form-group">
+          <label>Total Memory Size (KB)</label>
+          <input type="number" id="totalMemory" placeholder="e.g. 1000" min="10" max="10000" />
+        </div>
+        <button class="btn btn-primary" id="initBtn">
+          <span>Initialize Memory</span>
+          <span class="btn-icon">▶</span>
+        </button>
+        <div class="quick-presets">
+          <span class="preset-label">Quick:</span>
+          <button class="preset-btn" data-val="256">256KB</button>
+          <button class="preset-btn" data-val="512">512KB</button>
+          <button class="preset-btn" data-val="1024">1024KB</button>
+        </div>
+      </section>
+
+      <!-- Algorithm Select -->
+      <section class="card">
+        <h2 class="card-title"><span class="card-num">02</span> Select Algorithm</h2>
+        <div class="algo-selector">
+          <button class="algo-btn active" data-algo="firstFit">
+            <span class="algo-name">First Fit</span>
+            <span class="algo-desc">First available block</span>
+          </button>
+          <button class="algo-btn" data-algo="bestFit">
+            <span class="algo-name">Best Fit</span>
+            <span class="algo-desc">Smallest suitable block</span>
+          </button>
+          <button class="algo-btn" data-algo="worstFit">
+            <span class="algo-name">Worst Fit</span>
+            <span class="algo-desc">Largest available block</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Add Process -->
+      <section class="card">
+        <h2 class="card-title"><span class="card-num">03</span> Add Process</h2>
+        <div class="form-group">
+          <label>Process Name</label>
+          <input type="text" id="procName" placeholder="e.g. Chrome, Game, DB" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label>Process Size (KB)</label>
+          <input type="number" id="procSize" placeholder="e.g. 120" min="1" />
+        </div>
+        <button class="btn btn-success" id="allocBtn">
+          <span>Allocate Memory</span>
+          <span class="btn-icon">+</span>
+        </button>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="card">
+        <h2 class="card-title"><span class="card-num">04</span> Actions</h2>
+        <div class="action-buttons">
+          <button class="btn btn-compare" id="compareBtn">
+            <span>⚖️ Compare Algorithms</span>
+          </button>
+          <button class="btn btn-demo" id="demoBtn">
+            <span>🎮 Run Demo Scenario</span>
+          </button>
+          <button class="btn btn-export" id="exportBtn">
+            <span>📄 Export Report</span>
+          </button>
+          <button class="btn btn-reset" id="resetBtn">
+            <span>🔄 Reset Simulator</span>
+          </button>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- RIGHT PANEL: Visualization -->
+    <div class="panel panel-main">
+
+      <!-- Metrics Row -->
+      <div class="metrics-row" id="metricsRow">
+        <div class="metric-card">
+          <div class="metric-value" id="metUtilization">0%</div>
+          <div class="metric-label">Memory Utilization</div>
+          <div class="metric-bar"><div class="metric-bar-fill" id="barUtilization"></div></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="metFragmentation">0%</div>
+          <div class="metric-label">External Fragmentation</div>
+          <div class="metric-bar"><div class="metric-bar-fill frag" id="barFrag"></div></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="metFreeBlocks">0</div>
+          <div class="metric-label">Free Blocks</div>
+        </div>
+        <div class="metric-card sustainability">
+          <div class="metric-value" id="metSustain">--</div>
+          <div class="metric-label">🌿 Sustainability Score</div>
+          <div class="metric-bar"><div class="metric-bar-fill sustain" id="barSustain"></div></div>
+        </div>
+      </div>
+
+      <!-- SDG Insight Banner -->
+      <div class="insight-banner" id="insightBanner">
+        <span class="insight-icon">💡</span>
+        <span id="insightText">Initialize memory to begin simulation. Efficient memory use = responsible resource consumption (SDG 12).</span>
+      </div>
+
+      <!-- Memory Visualization -->
+      <div class="viz-container">
+        <div class="viz-header">
+          <span class="viz-title">Memory Map</span>
+          <span class="viz-legend">
+            <span class="legend-item"><span class="legend-dot free"></span>Free</span>
+            <span class="legend-item"><span class="legend-dot used ff"></span>First Fit</span>
+            <span class="legend-item"><span class="legend-dot used bf"></span>Best Fit</span>
+            <span class="legend-item"><span class="legend-dot used wf"></span>Worst Fit</span>
+          </span>
+        </div>
+        <div class="memory-map" id="memoryMap">
+          <div class="memory-empty-state">
+            <div class="empty-icon">💾</div>
+            <div>Initialize memory to view the allocation map</div>
+          </div>
+        </div>
+        <div class="memory-ruler" id="memoryRuler"></div>
+      </div>
+
+      <!-- Process Table -->
+      <div class="table-section">
+        <div class="table-header">
+          <span class="viz-title">Active Processes</span>
+          <span id="procCount" class="proc-count">0 processes</span>
+        </div>
+        <div class="table-wrap">
+          <table class="proc-table" id="procTable">
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>Name</th>
+                <th>Size</th>
+                <th>Algorithm</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="procTableBody">
+              <tr class="empty-row">
+                <td colspan="5">No processes allocated</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div class="log-section">
+        <div class="log-header">
+          <span class="viz-title">📋 Allocation Log</span>
+          <button class="clear-log-btn" id="clearLogBtn">Clear</button>
+        </div>
+        <div class="log-entries" id="logEntries">
+          <div class="log-entry log-info">
+            <span class="log-time">--:--:--</span>
+            <span class="log-msg">Simulator ready. Waiting for initialization...</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========== COMPARE MODAL ========== -->
+  <div class="modal-overlay" id="compareModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚖️ Algorithm Comparison</h2>
+        <button class="modal-close" id="closeCompare">✕</button>
+      </div>
+      <div class="modal-body" id="compareBody">
+        <div class="compare-setup">
+          <p>Comparison uses current memory size (<span id="compareMemSize">--</span> KB) with your entered processes.</p>
+          <div class="compare-processes" id="compareProcesses">
+            <p>Add processes first, then run compare.</p>
+          </div>
+          <button class="btn btn-primary" id="runCompareBtn">Run Comparison</button>
+        </div>
+        <div class="compare-results" id="compareResults" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST NOTIFICATIONS ========== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ========== STEP-BY-STEP MODAL ========== -->
+  <div class="modal-overlay" id="stepModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2>🎮 Step-by-Step Demo</h2>
+        <button class="modal-close" id="closeStep">✕</button>
+      </div>
+      <div class="modal-body" id="stepBody">
+        <div class="step-controls">
+          <button class="btn btn-primary" id="prevStep">← Previous</button>
+          <span id="stepCounter">Step 1 / 1</span>
+          <button class="btn btn-primary" id="nextStep">Next →</button>
+        </div>
+        <div class="step-content" id="stepContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
